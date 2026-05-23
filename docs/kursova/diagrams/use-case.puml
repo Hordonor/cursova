@@ -1,0 +1,38 @@
+@startuml use-case-smart-home
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Користувач\n(User)" as User
+actor "Адміністратор\n(Admin)" as Admin
+
+rectangle "Система SmartHome" {
+  usecase "Увійти / Зареєструватися" as UC1
+  usecase "Переглянути панель керування" as UC2
+  usecase "Керувати пристроями" as UC3
+  usecase "Переглянути Metrics Summary" as UC4
+  usecase "Переглянути журнал логів" as UC5
+  usecase "Фільтрувати логи" as UC6
+  usecase "Керувати кімнатами" as UC7
+  usecase "Керувати пристроями (адмін)" as UC8
+  usecase "Керувати правилами автоматизації" as UC9
+  usecase "Очистити журнал" as UC10
+  usecase "Фонова симуляція" as UC11
+  usecase "Виконати правила автоматизації" as UC12
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+
+Admin --|> User
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+
+UC11 ..> UC12 : <<include>>
+@enduml

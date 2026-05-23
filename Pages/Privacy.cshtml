@@ -1,0 +1,26 @@
+@page
+@model PrivacyModel
+@{
+    ViewData["Title"] = "Політика конфіденційності";
+}
+
+<div class="glass-card" style="padding: 2.5rem;">
+    <h2 style="font-size: 2rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+        <i class="fa-solid fa-shield-halved" style="color: #6366f1;"></i> Політика конфіденційності
+    </h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+        Ця сторінка містить опис політики конфіденційності для системи симуляції та автоматизації розумного будинку.
+    </p>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Усі дані про пристрої, їх стани та журнали дій зберігаються локально у вбудованій базі даних SQLite (`smarthome.db`) на вашому комп'ютері та не передаються третім сторонам.
+    </p>
+    <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2); padding: 1.25rem; border-radius: 12px; display: flex; align-items: flex-start; gap: 1rem;">
+        <i class="fa-solid fa-circle-info" style="color: #6366f1; font-size: 1.25rem; margin-top: 0.2rem;"></i>
+        <div>
+            <h4 style="font-weight: 600; margin-bottom: 0.25rem; color: var(--text-primary);">Локальне сховище</h4>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+                База даних використовує реляційну схему SQLite з автоматичним налаштуванням TPH (Table-Per-Hierarchy), що забезпечує швидкість та повну автономність роботи.
+            </p>
+        </div>
+    </div>
+</div>

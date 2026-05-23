@@ -1,0 +1,121 @@
+@page
+@model SmartHome.Pages.Admin.ManageModel
+@using SmartHome.Models
+@{
+    ViewData["Title"] = "Адміністрування";
+}
+
+<div class="dashboard-title-section">
+    <div>
+        <h1>Адмін <span class="gradient-text">панель</span></h1>
+        <p class="dashboard-subtitle">Створення кімнат та додавання пристроїв будь-якого типу</p>
+    </div>
+    <div class="admin-title-actions">
+        <a href="/Admin/Rules" class="btn-secondary">
+            <i class="fa-solid fa-bolt"></i> Правила
+        </a>
+        <a href="/" class="btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> До панелі
+        </a>
+    </div>
+</div>
+
+<div class="admin-grid">
+    <div class="glass-card admin-form-card">
+        <h3><i class="fa-solid fa-plus"></i> Нова кімната</h3>
+        <form method="post" asp-page-handler="CreateRoom" class="admin-form">
+            <div class="form-group">
+                <label asp-for="NewRoom.Name" class="form-label">Назва кімнати</label>
+                <input asp-for="NewRoom.Name" class="form-input" placeholder="Наприклад: Кабінет" />
+                <span asp-validation-for="NewRoom.Name" class="form-error"></span>
+            </div>
+            <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-door-open"></i> Створити кімнату
+            </button>
+        </form>
+    </div>
+
+    <div class="glass-card admin-form-card">
+        <h3><i class="fa-solid fa-microchip"></i> Новий пристрій</h3>
+        <form method="post" asp-page-handler="AddDevice" class="admin-form">
+            <div class="form-group">
+                <label asp-for="NewDevice.RoomId" class="form-label">Кімната</label>
+                <select asp-for="NewDevice.RoomId" class="form-input form-select">
+                    @foreach (var room in Model.Rooms)
+                    {
+                        <option value="@room.Id">@room.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label asp-for="NewDevice.Name" class="form-label">Назва пристрою</label>
+                <input asp-for="NewDevice.Name" class="form-input" placeholder="Наприклад: Світло стелі" />
+                <span asp-validation-for="NewDevice.Name" class="form-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="NewDevice.DeviceType" class="form-label">Тип пристрою</label>
+                <select asp-for="NewDevice.DeviceType" class="form-input form-select" asp-items="Html.GetEnumSelectList<DeviceType>()"></select>
+            </div>
+            <button type="submit" class="btn-primary" @(Model.Rooms.Count == 0 ? "disabled" : null)>
+                <i class="fa-solid fa-plus"></i> Додати пристрій
+            </button>
+        </form>
+        @if (Model.Rooms.Count == 0)
+        {
+            <p class="form-hint">Спочатку створіть хоча б одну кімнату.</p>
+        }
+    </div>
+</div>
+
+<div class="admin-rooms-section">
+    <h2 class="section-title"><i class="fa-solid fa-house"></i> Кімнати та пристрої</h2>
+
+    @if (!Model.Rooms.Any())
+    {
+        <div class="glass-card empty-state-card">Немає кімнат. Створіть першу кімнату вище.</div>
+    }
+    else
+    {
+        <div class="room-grid">
+            @foreach (var room in Model.Rooms)
+            {
+                <div class="glass-card room-card">
+                    <div class="room-card-header">
+                        <h3><i class="fa-solid fa-door-open room-icon"></i> @room.Name</h3>
+                        <form method="post" asp-page-handler="DeleteRoom" class="inline-form" onsubmit="return confirm('Видалити кімнату та всі пристрої?');">
+                            <input type="hidden" name="roomId" value="@room.Id" />
+                            <button type="submit" class="btn-danger btn-sm" title="Видалити кімнату">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    @if (!room.Devices.Any())
+                    {
+                        <p class="empty-state">Пристроїв немає.</p>
+                    }
+                    else
+                    {
+                        <ul class="admin-device-list">
+                            @foreach (var device in room.Devices)
+                            {
+                                <li class="admin-device-row">
+                                    <span>
+                                        <strong>@device.Name</strong>
+                                        <small class="device-type-tag">@device.DeviceType</small>
+                                    </span>
+                                    <form method="post" asp-page-handler="DeleteDevice" class="inline-form" onsubmit="return confirm('Видалити пристрій?');">
+                                        <input type="hidden" name="deviceId" value="@device.Id" />
+                                        <button type="submit" class="btn-danger btn-sm">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

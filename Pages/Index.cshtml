@@ -1,0 +1,265 @@
+@page
+@model SmartHome.Pages.IndexModel
+@using SmartHome.Models
+@using SmartHome.Services
+@{
+    ViewData["Title"] = "Панель керування";
+    var m = Model.Metrics;
+}
+
+<div class="container-fluid px-0">
+    <div class="dashboard-title-section">
+        <div>
+            <h1>Панель керування <span class="gradient-text">Розумним Будинком</span></h1>
+            <p class="dashboard-subtitle">Керуйте пристроями в кімнатах. Усі зміни записуються в журнал подій.</p>
+        </div>
+        <a href="/Logs" class="btn btn-outline-light">
+            <i class="fa-solid fa-clock-rotate-left"></i> Журнал логів
+        </a>
+    </div>
+
+    <section class="metrics-summary mb-4">
+        <h2 class="section-title mb-3"><i class="fa-solid fa-chart-line"></i> Metrics Summary</h2>
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="glass-card metric-card h-100">
+                    <div class="metric-icon metric-icon-devices"><i class="fa-solid fa-microchip"></i></div>
+                    <div class="metric-body">
+                        <span class="metric-label">Пристроїв</span>
+                        <strong class="metric-value">@m.TotalDevices</strong>
+                        <small class="metric-hint text-success">@m.ActiveDevices активних</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="glass-card metric-card h-100">
+                    <div class="metric-icon metric-icon-temp"><i class="fa-solid fa-temperature-half"></i></div>
+                    <div class="metric-body">
+                        <span class="metric-label">Середня температура</span>
+                        <strong class="metric-value">@(m.AverageTemperature?.ToString("0.0") ?? "—")°C</strong>
+                        <small class="metric-hint">усі термостати</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="glass-card metric-card h-100">
+                    <div class="metric-icon metric-icon-manual"><i class="fa-solid fa-hand-pointer"></i></div>
+                    <div class="metric-body">
+                        <span class="metric-label">Ручні дії сьогодні</span>
+                        <strong class="metric-value">@m.TodayManualActions</strong>
+                        <small class="metric-hint">від користувача</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="glass-card metric-card h-100">
+                    <div class="metric-icon metric-icon-auto"><i class="fa-solid fa-bolt"></i></div>
+                    <div class="metric-body">
+                        <span class="metric-label">Автоматика сьогодні</span>
+                        <strong class="metric-value">@m.TodayAutomationActions</strong>
+                        <small class="metric-hint">за правилами</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4 room-grid-bootstrap">
+        @foreach (var room in Model.Rooms)
+        {
+            <div class="col-12 col-lg-6 col-xl-4">
+                <div class="glass-card room-card h-100">
+                    <div class="room-card-header">
+                        <h3>
+                            <i class="fa-solid fa-door-open room-icon"></i> @room.Name
+                        </h3>
+                        <span class="room-device-count">@room.Devices.Count пристроїв</span>
+                    </div>
+
+                    <div class="device-list">
+                        @if (!room.Devices.Any())
+                        {
+                            <p class="empty-state">У цій кімнаті немає пристроїв.</p>
+                        }
+                        else
+                        {
+                            @foreach (var device in room.Devices)
+                            {
+                                var isActive = device.DeviceType == DeviceType.Lock
+                                    ? device.IsLocked == true
+                                    : device.IsOn;
+                                <div class="device-item @(isActive ? "device-on" : "device-off")">
+                                    <div class="device-info">
+                                        <div class="device-icon-container">
+                                            @switch (device.DeviceType)
+                                            {
+                                                case DeviceType.Light:
+                                                    <i class="fa-solid fa-lightbulb"></i>
+                                                    break;
+                                                case DeviceType.Thermostat:
+                                                    <i class="fa-solid fa-temperature-half"></i>
+                                                    break;
+                                                case DeviceType.Lock:
+                                                    <i class="fa-solid fa-lock"></i>
+                                                    break;
+                                                case DeviceType.Fan:
+                                                    <i class="fa-solid fa-fan @(device.IsOn ? "animate-spin-slow" : "")"></i>
+                                                    break;
+                                            }
+                                        </div>
+                                        <div class="device-details">
+                                            <h4>@device.Name</h4>
+                                            <p class="device-status-text">
+                                                @switch (device.DeviceType)
+                                                {
+                                                    case DeviceType.Light:
+                                                        <span>Яскравість: @(device.Brightness ?? 0)%</span>
+                                                        break;
+                                                    case DeviceType.Thermostat:
+                                                        <span>Цільова: @(device.TargetTemperature?.ToString("0.0") ?? "—")°C | Поточна: @(device.CurrentTemperature?.ToString("0.0") ?? "—")°C</span>
+                                                        break;
+                                                    case DeviceType.Lock:
+                                                        <span>@(device.IsLocked == true ? "Зачинено 🔒" : "Відчинено 🔓")</span>
+                                                        break;
+                                                    case DeviceType.Fan:
+                                                        <span>Швидкість: @(device.Speed ?? 1) (1–3)</span>
+                                                        break;
+                                                }
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="device-controls">
+                                        @if (device.DeviceType != DeviceType.Lock)
+                                        {
+                                            <form method="post" asp-page-handler="TogglePower" class="control-form">
+                                                <input type="hidden" name="deviceId" value="@device.Id" />
+                                                <button type="submit" class="btn btn-sm @(device.IsOn ? "btn-outline-secondary" : "btn-success")" title="@(device.IsOn ? "Вимкнути" : "Увімкнути")">
+                                                    <i class="fa-solid fa-power-off"></i>
+                                                    @(device.IsOn ? "Off" : "On")
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @switch (device.DeviceType)
+                                        {
+                                            case DeviceType.Light:
+                                                <form method="post" asp-page-handler="SetBrightness" class="control-form slider-form w-100">
+                                                    <input type="hidden" name="deviceId" value="@device.Id" />
+                                                    <label class="slider-label">
+                                                        <i class="fa-solid fa-sun"></i>
+                                                        <input type="range" name="brightness" min="0" max="100" value="@(device.Brightness ?? 50)" class="form-range range-slider" onchange="this.form.submit()" />
+                                                        <span>@(device.Brightness ?? 0)%</span>
+                                                    </label>
+                                                </form>
+                                                break;
+
+                                            case DeviceType.Thermostat:
+                                                <form method="post" asp-page-handler="SetTemperature" class="control-form slider-form w-100">
+                                                    <input type="hidden" name="deviceId" value="@device.Id" />
+                                                    <label class="slider-label">
+                                                        <i class="fa-solid fa-thermometer-half"></i>
+                                                        <input type="range" name="temperature" min="16" max="30" step="0.5" value="@(device.TargetTemperature ?? 22)" class="form-range range-slider" onchange="this.form.submit()" />
+                                                        <span>@(device.TargetTemperature?.ToString("0.0") ?? "22")°C</span>
+                                                    </label>
+                                                </form>
+                                                break;
+
+                                            case DeviceType.Lock:
+                                                <form method="post" asp-page-handler="ToggleLock" class="control-form">
+                                                    <input type="hidden" name="deviceId" value="@device.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-warning">
+                                                        <i class="fa-solid @(device.IsLocked == true ? "fa-lock-open" : "fa-lock")"></i>
+                                                        @(device.IsLocked == true ? "Відчинити" : "Зачинити")
+                                                    </button>
+                                                </form>
+                                                break;
+
+                                            case DeviceType.Fan:
+                                                <div class="fan-speed-controls">
+                                                    @for (int speed = 1; speed <= 3; speed++)
+                                                    {
+                                                        var isActiveSpeed = device.Speed == speed;
+                                                        <form method="post" asp-page-handler="SetSpeed" class="control-form inline-form">
+                                                            <input type="hidden" name="deviceId" value="@device.Id" />
+                                                            <input type="hidden" name="speed" value="@speed" />
+                                                            <button type="submit" class="btn btn-sm btn-speed @(isActiveSpeed ? "active" : "")">@speed</button>
+                                                        </form>
+                                                    }
+                                                </div>
+                                                break;
+                                        }
+
+                                        @{
+                                            var statusOn = device.DeviceType == DeviceType.Lock
+                                                ? device.IsLocked == true
+                                                : device.IsOn;
+                                            var statusLabel = device.DeviceType == DeviceType.Lock
+                                                ? (device.IsLocked == true ? "Зачинено" : "Відчинено")
+                                                : (device.IsOn ? "Увімкнено" : "Вимкнено");
+                                        }
+                                        <span class="badge status-badge @(statusOn ? "badge-on" : "badge-off")">@statusLabel</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <section class="logs-section mt-4">
+        <div class="glass-card p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="logs-title mb-0">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Останні дії
+                </h3>
+                <a href="/Logs" class="btn btn-sm btn-outline-light">Повний журнал <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-dark table-hover logs-data-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Час</th>
+                            <th>Пристрій</th>
+                            <th>Опис</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.RecentLogs.Any())
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">Журнал подій порожній.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var log in Model.RecentLogs)
+                            {
+                                <tr class="@(ILogService.IsAutomationLog(log.ActionDescription) ? "log-row-automation" : "")">
+                                    <td class="log-time text-nowrap">@log.Timestamp.ToString("HH:mm:ss dd.MM")</td>
+                                    <td class="log-device">@log.DeviceName</td>
+                                    <td class="log-action">@log.ActionDescription</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <style>
+        .device-on .animate-spin-slow {
+            animation: spin 4s linear infinite;
+        }
+        @@keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+}

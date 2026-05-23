@@ -1,0 +1,40 @@
+# --- .NET Build Outputs ---
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# --- IDE Settings ---
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# --- SQLite Database ---
+# Local database is created and seeded automatically on first run
+smarthome.db
+smarthome.db-shm
+smarthome.db-wal
+
+# --- Python Cache & Virtual Environments ---
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+
+# --- Generated Reports & Compiled Materials ---
+# Keep scripts and templates, but ignore final compiled documents
+kursova-docx/Пояснювальна_записка.docx
+kursova-docx/Презентація_курсової.pptx
+kursova-docx/_extracted_text.txt
+kursova-docx/_extract_docx/
+
+# --- OS-specific Files ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini

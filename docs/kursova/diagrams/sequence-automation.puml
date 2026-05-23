@@ -1,0 +1,17 @@
+@startuml sequence-automation
+title Спрацювання правила «Охолодження»
+participant "SmartHomeSimulationService" as Sim
+participant "AppDbContext" as Db
+participant "ILogService" as Log
+participant "SmartFan" as Fan
+
+Sim -> Db : Завантажити активні AutomationRules
+Sim -> Db : Завантажити TriggerDevice (Thermostat)
+alt CurrentTemperature > 25.0
+  Sim -> Db : Завантажити ActionDevice (SmartFan)
+  Sim -> Fan : IsOn=true, Speed=3
+  Sim -> Log : LogActionAsync("Автоматично змінено режим...")
+  Log -> Db : INSERT DeviceLog
+  Sim -> Db : SaveChanges()
+end
+@enduml

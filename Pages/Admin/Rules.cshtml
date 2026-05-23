@@ -1,0 +1,151 @@
+@page
+@model SmartHome.Pages.Admin.RulesModel
+@using SmartHome.Models
+@{
+    ViewData["Title"] = "Правила автоматизації";
+    var allDevices = Model.Rooms.SelectMany(r => r.Devices.Select(d => new { Room = r.Name, Device = d })).ToList();
+}
+
+<div class="dashboard-title-section">
+    <div>
+        <h1>Правила <span class="gradient-text">автоматизації</span></h1>
+        <p class="dashboard-subtitle">Сценарії «якщо — то» для термостатів, вентиляторів та замків</p>
+    </div>
+    <div class="admin-title-actions">
+        <a href="/Admin/Manage" class="btn-secondary">
+            <i class="fa-solid fa-screwdriver-wrench"></i> Кімнати
+        </a>
+        <a href="/" class="btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> До панелі
+        </a>
+    </div>
+</div>
+
+<div class="admin-grid">
+    <div class="glass-card admin-form-card admin-form-card-wide">
+        <h3><i class="fa-solid fa-bolt"></i> Нове правило</h3>
+        <form method="post" asp-page-handler="CreateRule" class="admin-form">
+            <div class="form-group">
+                <label asp-for="NewRule.Name" class="form-label">Назва правила</label>
+                <input asp-for="NewRule.Name" class="form-input" placeholder="Наприклад: Охолодження" />
+                <span asp-validation-for="NewRule.Name" class="form-error"></span>
+            </div>
+
+            <div class="admin-form-row">
+                <div class="form-group">
+                    <label asp-for="NewRule.TriggerDeviceId" class="form-label">Пристрій-тригер</label>
+                    <select asp-for="NewRule.TriggerDeviceId" class="form-input form-select">
+                        @foreach (var item in allDevices)
+                        {
+                            <option value="@item.Device.Id">@item.Room — @item.Device.Name (@item.Device.DeviceType)</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="NewRule.Condition" class="form-label">Умова</label>
+                    <select asp-for="NewRule.Condition" class="form-input form-select" asp-items="Html.GetEnumSelectList<RuleCondition>()"></select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="NewRule.ThresholdValue" class="form-label">Поріг (°C)</label>
+                    <input asp-for="NewRule.ThresholdValue" class="form-input" type="number" step="0.1" />
+                    <span asp-validation-for="NewRule.ThresholdValue" class="form-error"></span>
+                </div>
+            </div>
+
+            <div class="admin-form-row">
+                <div class="form-group">
+                    <label asp-for="NewRule.ActionDeviceId" class="form-label">Пристрій дії</label>
+                    <select asp-for="NewRule.ActionDeviceId" class="form-input form-select">
+                        @foreach (var item in allDevices)
+                        {
+                            <option value="@item.Device.Id">@item.Room — @item.Device.Name (@item.Device.DeviceType)</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="NewRule.ActionToPerform" class="form-label">Дія</label>
+                    <select asp-for="NewRule.ActionToPerform" class="form-input form-select" asp-items="Html.GetEnumSelectList<RuleActionType>()"></select>
+                </div>
+                <div class="form-group form-group-checkbox">
+                    <label class="form-label checkbox-label">
+                        <input asp-for="NewRule.IsActive" type="checkbox" />
+                        Активне правило
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" @(allDevices.Count == 0 ? "disabled" : null)>
+                <i class="fa-solid fa-plus"></i> Створити правило
+            </button>
+        </form>
+        @if (allDevices.Count == 0)
+        {
+            <p class="form-hint">Спочатку додайте пристрої в розділі «Кімнати».</p>
+        }
+    </div>
+</div>
+
+<div class="admin-rooms-section">
+    <h2 class="section-title"><i class="fa-solid fa-list-check"></i> Активні сценарії</h2>
+
+    @if (!Model.Rules.Any())
+    {
+        <div class="glass-card empty-state-card">Правил ще немає. Створіть перше правило вище.</div>
+    }
+    else
+    {
+        <div class="glass-card rules-table-card">
+            <table class="rules-table">
+                <thead>
+                    <tr>
+                        <th>Назва</th>
+                        <th>Умова</th>
+                        <th>Дія</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rule in Model.Rules)
+                    {
+                        <tr class="@(rule.IsActive ? "" : "rule-inactive")">
+                            <td><strong>@rule.Name</strong></td>
+                            <td>
+                                Якщо <em>@rule.TriggerDeviceName</em>
+                                @rule.ConditionDisplay @rule.ThresholdValue.ToString("F1")°C
+                            </td>
+                            <td>
+                                @rule.ActionDisplay <em>@rule.ActionDeviceName</em>
+                            </td>
+                            <td>
+                                @if (rule.IsActive)
+                                {
+                                    <span class="status-badge status-active">Активне</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-inactive">Вимкнено</span>
+                                }
+                            </td>
+                            <td class="rules-actions">
+                                <form method="post" asp-page-handler="ToggleActive" class="inline-form">
+                                    <input type="hidden" name="ruleId" value="@rule.Id" />
+                                    <input type="hidden" name="isActive" value="@(!rule.IsActive ? "true" : "false")" />
+                                    <button type="submit" class="btn-secondary btn-sm" title="@(rule.IsActive ? "Вимкнути" : "Увімкнути")">
+                                        <i class="fa-solid @(rule.IsActive ? "fa-pause" : "fa-play")"></i>
+                                    </button>
+                                </form>
+                                <form method="post" asp-page-handler="DeleteRule" class="inline-form" onsubmit="return confirm('Видалити правило?');">
+                                    <input type="hidden" name="ruleId" value="@rule.Id" />
+                                    <button type="submit" class="btn-danger btn-sm" title="Видалити">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,18 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Помилка";
+}
+
+<div class="glass-card" style="text-align: center; padding: 3rem 2rem;">
+    <h1 style="color: var(--accent-rose); font-size: 3rem; margin-bottom: 1rem;"><i class="fa-solid fa-circle-exclamation"></i></h1>
+    <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Сталася помилка</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Під час обробки вашого запиту виникла помилка на сервері.</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p style="font-family: monospace; font-size: 0.9rem; background: rgba(255,255,255,0.05); padding: 0.5rem 1rem; border-radius: 8px; display: inline-block; color: var(--text-secondary);">
+            <strong>ID запиту:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+</div>

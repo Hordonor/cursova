@@ -1,0 +1,20 @@
+@startuml activity-simulation
+title Цикл фонової симуляції (кожні 5 с)
+start
+:Завантажити термостати та активні вентилятори;
+:Симулювати наближення CurrentTemperature\nдо TargetTemperature (крок 0.2°C);
+:Застосувати охолодження від вентиляторів\nу кімнаті (0.05–0.15°C за швидкістю);
+:SaveChanges (стан пристроїв);
+:Завантажити активні AutomationRules;
+while (Для кожного правила?) is (так)
+  if (Умова виконана?) then (так)
+    if (Стан пристрою дії змінився?) then (так)
+      :Виконати дію (TurnOn/TurnOff);
+      :LogActionAsync (журнал);
+    endif
+  endif
+endwhile (ні)
+:SaveChanges (якщо були зміни);
+:Task.Delay(5 сек);
+stop
+@enduml

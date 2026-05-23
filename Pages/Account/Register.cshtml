@@ -1,0 +1,59 @@
+@page
+@model SmartHome.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Реєстрація";
+}
+
+<div class="auth-container">
+    <div class="auth-card glass-card">
+        <div class="auth-header">
+            <div class="auth-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h1>Створити <span class="gradient-text">акаунт</span></h1>
+            <p class="auth-subtitle">Зареєструйтесь для доступу до системи розумного будинку</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert-error">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                @Model.ErrorMessage
+            </div>
+        }
+
+        <form method="post" class="auth-form">
+            <div class="form-group">
+                <label asp-for="Input.Username" class="form-label">
+                    <i class="fa-solid fa-user"></i> Ім'я користувача
+                </label>
+                <input asp-for="Input.Username" class="form-input" placeholder="Від 3 до 20 символів..." autocomplete="username" id="register-username" />
+                <span asp-validation-for="Input.Username" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.Password" class="form-label">
+                    <i class="fa-solid fa-lock"></i> Пароль
+                </label>
+                <input asp-for="Input.Password" class="form-input" placeholder="Мінімум 6 символів..." autocomplete="new-password" id="register-password" />
+                <span asp-validation-for="Input.Password" class="form-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Input.ConfirmPassword" class="form-label">
+                    <i class="fa-solid fa-lock"></i> Підтвердження пароля
+                </label>
+                <input asp-for="Input.ConfirmPassword" class="form-input" placeholder="Повторіть пароль..." autocomplete="new-password" id="register-confirm" />
+                <span asp-validation-for="Input.ConfirmPassword" class="form-error"></span>
+            </div>
+
+            <button type="submit" class="btn-primary" id="register-submit">
+                <i class="fa-solid fa-user-plus"></i> Зареєструватися
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Вже є акаунт? <a href="/Account/Login" class="auth-link">Увійти</a></p>
+        </div>
+    </div>
+</div>

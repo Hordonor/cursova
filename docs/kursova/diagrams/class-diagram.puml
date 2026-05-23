@@ -1,0 +1,76 @@
+@startuml class-diagram-smart-home
+skinparam classAttributeIconSize 0
+
+abstract class SmartDevice {
+  +Id: int
+  +Name: string
+  +IsOn: bool
+  +RoomId: int
+  +DeviceType: DeviceType
+}
+
+class SmartLight {
+  +Brightness: int
+}
+class Thermostat {
+  +TargetTemperature: double
+  +CurrentTemperature: double
+}
+class SmartLock {
+  +IsLocked: bool
+}
+class SmartFan {
+  +Speed: int
+}
+
+class Room {
+  +Id: int
+  +Name: string
+}
+
+class User {
+  +Id: int
+  +Username: string
+  +PasswordHash: string
+  +Role: string
+}
+
+class DeviceLog {
+  +Id: int
+  +DeviceId: int
+  +DeviceName: string
+  +ActionDescription: string
+  +Timestamp: DateTime
+}
+
+class AutomationRule {
+  +Id: int
+  +Name: string
+  +TriggerDeviceId: int
+  +Condition: RuleCondition
+  +ThresholdValue: double
+  +ActionDeviceId: int
+  +ActionToPerform: RuleActionType
+  +IsActive: bool
+}
+
+enum RuleCondition {
+  Above
+  Below
+}
+enum RuleActionType {
+  TurnOn
+  TurnOff
+}
+
+Room "1" *-- "many" SmartDevice
+SmartDevice <|-- SmartLight
+SmartDevice <|-- Thermostat
+SmartDevice <|-- SmartLock
+SmartDevice <|-- SmartFan
+
+AutomationRule --> SmartDevice : trigger
+AutomationRule --> SmartDevice : action
+DeviceLog ..> SmartDevice : deviceId
+
+@enduml

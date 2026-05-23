@@ -1,0 +1,95 @@
+@page
+@model SmartHome.Pages.LogsModel
+@using SmartHome.Services
+@using SmartHome.ViewModels
+@{
+    ViewData["Title"] = "Журнал логів";
+}
+
+<div class="container-fluid px-0">
+    <div class="dashboard-title-section">
+        <div>
+            <h1>Журнал <span class="gradient-text">логів</span></h1>
+            <p class="dashboard-subtitle">Повна історія подій системи (@Model.TotalCount записів)</p>
+        </div>
+        <div class="admin-title-actions">
+            <a href="/" class="btn btn-outline-light btn-sm">
+                <i class="fa-solid fa-arrow-left"></i> До панелі
+            </a>
+            @if (Model.IsAdmin)
+            {
+                <form method="post" asp-page-handler="ClearLogs" class="d-inline" onsubmit="return confirm('Очистити весь журнал логів?');">
+                    <input type="hidden" name="Search" value="@Model.Search" />
+                    <input type="hidden" name="Filter" value="@Model.Filter" />
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="fa-solid fa-trash"></i> Очистити журнал логів
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="glass-card mb-4 p-3 p-md-4">
+        <form method="get" class="row g-3 align-items-end logs-filter-form">
+            <div class="col-12 col-md-5">
+                <label for="search" class="form-label">Пошук за пристроєм</label>
+                <input type="text" id="search" name="Search" value="@Model.Search" class="form-control form-control-dark" placeholder="Наприклад: вентилятор" />
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="filter" class="form-label">Тип події</label>
+                <select id="filter" name="Filter" class="form-select form-select-dark" asp-for="Filter" asp-items="Html.GetEnumSelectList<LogEventFilter>()"></select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="fa-solid fa-filter"></i> Застосувати
+                </button>
+                <a href="/Logs" class="btn btn-outline-secondary">Скинути</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="glass-card logs-page-table-card p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover logs-data-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Час</th>
+                        <th scope="col">Пристрій</th>
+                        <th scope="col">Тип</th>
+                        <th scope="col">Опис дії</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Logs.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-5">Записів не знайдено.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var log in Model.Logs)
+                        {
+                            var isAutomation = ILogService.IsAutomationLog(log.ActionDescription);
+                            <tr>
+                                <td class="log-time text-nowrap">@log.Timestamp.ToString("HH:mm:ss dd.MM.yyyy")</td>
+                                <td class="log-device fw-semibold">@log.DeviceName</td>
+                                <td>
+                                    @if (isAutomation)
+                                    {
+                                        <span class="badge rounded-pill log-type-automation">Автоматика</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill log-type-manual">Ручна дія</span>
+                                    }
+                                </td>
+                                <td class="log-action">@log.ActionDescription</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
